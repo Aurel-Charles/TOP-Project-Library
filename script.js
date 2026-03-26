@@ -97,45 +97,80 @@ btnAddBook.addEventListener('click', ()=> {
 
 // Validate form
 const btnValidateBook = document.querySelector('.validate-book')
+
+function checkValidity(input) {
+    if (input.value) {
+        console.log(input.textContent);
+        
+        return true
+    }
+}
+
+function setInputClass(input, isValid) {
+    input.className = isValid ? "valid" : "invalid";
+}
+
+function errorMessage(input, isValid) {
+  const error = document.querySelector(`#error-${input.getAttribute("name")}`)
+  if (isValid) {
+    error.textContent = "";
+    error.removeAttribute("class");
+  } else {
+      console.log(input.getAttribute('name'));
+    switch (input.getAttribute('name')) {
+        
+        case "new-book-title" :
+            error.textContent = "I expect an title, darling!";
+            error.setAttribute("class", "active");
+            break;
+        case "new-book-author":
+            error.textContent = "Who write this already?!";
+            error.setAttribute("class", "active");
+            break;
+        case "new-book-date":
+            error.textContent = "What's the date mate?!";
+            error.setAttribute("class", "active");
+            break;
+        default:
+            break;
+    }
+  }
+};
+
 btnValidateBook.addEventListener('click', (e)=> {
-    e.preventDefault()
+    // e.preventDefault()
     const newTitle = document.querySelector('input[name=new-book-title]')
     const newAuthor = document.querySelector('input[name=new-book-author]')
     const newDate = document.querySelector('input[name=new-book-date]')
     const readState = document.querySelector('input[name=read-state]')
     console.log(readState.checked);
     
-    isValid = true
-
-    ;[newTitle, newAuthor, newDate].forEach(element => {
-        element.setAttribute("class", "")
+    let formIsValid = true;
+    [newTitle, newAuthor, newDate].forEach(element => {
+        let isValid = (checkValidity(element)) 
+        setInputClass(element, isValid )
+        if (!isValid) {
+            formIsValid = false
+        }
+        errorMessage(element,isValid)
     });
-    if (!newTitle.value) {
-        newTitle.classList.add("invalid")
-        isValid = false
-    }
-    if (!newAuthor.value) {
-        newAuthor.classList.add("invalid")
-        isValid = false
-    }
-    if (!newDate.value) {
-        newDate.classList.add("invalid")
-        isValid = false
-    }
-    if (!isValid) {
-        return
-    }
-
-    addBookToLibrary(newTitle.value, newAuthor.value, newDate.value)
     
-    if (readState.checked === true) {
-        myLibrary.at(-1).toggleRead()
 
+    if (formIsValid) {
+            addBookToLibrary(newTitle.value, newAuthor.value, newDate.value)
+            
+            if (readState.checked === true) {
+                myLibrary.at(-1).toggleRead()
+        
+            }
+            updateLibrary()
+            
+            form.reset()
+            dialog.close()
     }
-    updateLibrary()
-    
-    form.reset()
-    dialog.close()
+    else{
+        e.preventDefault()
+    }
 })
 
 // Cancel form
@@ -144,6 +179,11 @@ cancelForm.addEventListener('click', (e)=>{
     e.preventDefault()
     if (e) {
         form.reset()
+        const error = document.querySelectorAll('span')
+        error.forEach(element => {
+            element.classList.remove('active')
+            element.classList.add('valid')
+        });
         dialog.close()
     }
 })
